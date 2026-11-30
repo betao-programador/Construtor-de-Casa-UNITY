@@ -30,8 +30,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2952156576316473505}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -1, z: 0, w: 0}
-  m_LocalPosition: {x: 101.918205, y: -4.095001, z: 99.4371}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 101.918205, y: 1.04, z: 99.4371}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -164,55 +164,55 @@ MonoBehaviour:
   - m_Vertices: 0b0000000e00000012000000
   m_SharedTextures: []
   m_Positions:
-  - {x: -0.15, y: -1.05, z: 0.4}
-  - {x: 0.15, y: -1.05, z: 0.4}
-  - {x: -0.15, y: 1.05, z: 0.4}
-  - {x: 0.15, y: 1.05, z: 0.4}
-  - {x: 0.15, y: -1.05, z: 0.4}
-  - {x: 0.15, y: -1.05, z: -0.4}
-  - {x: 0.15, y: 1.05, z: 0.4}
-  - {x: 0.15, y: 1.05, z: -0.4}
-  - {x: 0.15, y: -1.05, z: -0.4}
-  - {x: -0.15, y: -1.05, z: -0.4}
-  - {x: 0.15, y: 1.05, z: -0.4}
-  - {x: -0.15, y: 1.05, z: -0.4}
-  - {x: -0.15, y: -1.05, z: -0.4}
-  - {x: -0.15, y: -1.05, z: 0.4}
-  - {x: -0.15, y: 1.05, z: -0.4}
-  - {x: -0.15, y: 1.05, z: 0.4}
-  - {x: -0.15, y: 1.05, z: 0.4}
-  - {x: 0.15, y: 1.05, z: 0.4}
-  - {x: -0.15, y: 1.05, z: -0.4}
-  - {x: 0.15, y: 1.05, z: -0.4}
-  - {x: -0.15, y: -1.05, z: -0.4}
-  - {x: 0.15, y: -1.05, z: -0.4}
-  - {x: -0.15, y: -1.05, z: 0.4}
-  - {x: 0.15, y: -1.05, z: 0.4}
+  - {x: -0.08, y: -1.05, z: 0.4}
+  - {x: 0.08, y: -1.05, z: 0.4}
+  - {x: -0.08, y: 1.05, z: 0.4}
+  - {x: 0.08, y: 1.05, z: 0.4}
+  - {x: 0.08, y: -1.05, z: 0.4}
+  - {x: 0.08, y: -1.05, z: -0.4}
+  - {x: 0.08, y: 1.05, z: 0.4}
+  - {x: 0.08, y: 1.05, z: -0.4}
+  - {x: 0.08, y: -1.05, z: -0.4}
+  - {x: -0.08, y: -1.05, z: -0.4}
+  - {x: 0.08, y: 1.05, z: -0.4}
+  - {x: -0.08, y: 1.05, z: -0.4}
+  - {x: -0.08, y: -1.05, z: -0.4}
+  - {x: -0.08, y: -1.05, z: 0.4}
+  - {x: -0.08, y: 1.05, z: -0.4}
+  - {x: -0.08, y: 1.05, z: 0.4}
+  - {x: -0.08, y: 1.05, z: 0.4}
+  - {x: 0.08, y: 1.05, z: 0.4}
+  - {x: -0.08, y: 1.05, z: -0.4}
+  - {x: 0.08, y: 1.05, z: -0.4}
+  - {x: -0.08, y: -1.05, z: -0.4}
+  - {x: 0.08, y: -1.05, z: -0.4}
+  - {x: -0.08, y: -1.05, z: 0.4}
+  - {x: 0.08, y: -1.05, z: 0.4}
   m_Textures0:
-  - {x: 0.15, y: -1.05}
-  - {x: -0.15, y: -1.05}
-  - {x: 0.15, y: 1.05}
-  - {x: -0.15, y: 1.05}
+  - {x: 0.08, y: -1.05}
+  - {x: -0.08, y: -1.05}
+  - {x: 0.08, y: 1.05}
+  - {x: -0.08, y: 1.05}
   - {x: 0.4, y: -1.05}
   - {x: -0.4, y: -1.05}
   - {x: 0.4, y: 1.05}
   - {x: -0.4, y: 1.05}
-  - {x: 0.15, y: -1.05}
-  - {x: -0.15, y: -1.05}
-  - {x: 0.15, y: 1.05}
-  - {x: -0.15, y: 1.05}
+  - {x: 0.08, y: -1.05}
+  - {x: -0.08, y: -1.05}
+  - {x: 0.08, y: 1.05}
+  - {x: -0.08, y: 1.05}
   - {x: 0.4, y: -1.05}
   - {x: -0.4, y: -1.05}
   - {x: 0.4, y: 1.05}
   - {x: -0.4, y: 1.05}
-  - {x: -0.15, y: 0.4}
-  - {x: 0.15, y: 0.4}
-  - {x: -0.15, y: -0.4}
-  - {x: 0.15, y: -0.4}
-  - {x: 0.15, y: -0.4}
-  - {x: -0.15, y: -0.4}
-  - {x: 0.15, y: 0.4}
-  - {x: -0.15, y: 0.4}
+  - {x: -0.08, y: 0.4}
+  - {x: 0.08, y: 0.4}
+  - {x: -0.08, y: -0.4}
+  - {x: 0.08, y: -0.4}
+  - {x: 0.08, y: -0.4}
+  - {x: -0.08, y: -0.4}
+  - {x: 0.08, y: 0.4}
+  - {x: -0.08, y: 0.4}
   m_Textures2: []
   m_Textures3: []
   m_Tangents:
@@ -249,7 +249,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 0}
-  m_VersionIndex: 802
+  m_VersionIndex: 859
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -268,14 +268,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Shape:
     rid: 1158085410864758787
-  m_Size: {x: 0.3, y: 2.1, z: 0.8}
+  m_Size: {x: 0.16, y: 2.1, z: 0.8}
   m_Rotation: {x: 0, y: 0, z: 0, w: 1}
   m_PivotLocation: 1
   m_PivotPosition: {x: 0, y: 0, z: 0}
-  m_UnmodifiedMeshVersion: 802
+  m_UnmodifiedMeshVersion: 859
   m_ShapeBox:
     m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0.15, y: 1.05, z: 0.4}
+    m_Extent: {x: 0.08, y: 1.05, z: 0.4}
   references:
     version: 2
     RefIds:
@@ -302,7 +302,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4be2c9ee5fef0434cb5d55c6e4db5229, type: 2}
+  - {fileID: 2100000, guid: f82b7efc060ddf549af94e8d28fa3b22, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -366,6 +366,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06aa91d5d0842574e9a9b85b2e02c510, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  distanciaSnap: 0.3
-  distanciaDoTopo: 0.4
-  passo: 0.05

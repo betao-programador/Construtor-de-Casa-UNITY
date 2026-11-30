@@ -11,7 +11,15 @@ public static class ProBuilderShapeUtility
     {
 #if UNITY_EDITOR
         Component shapeComponent = obj.GetComponent("ProBuilderShape");
-        if (shapeComponent == null) return false;
+        if (shapeComponent == null)
+        {
+            if (obj.GetComponent("ProBuilderMesh") == null) return false;
+
+            Undo.RecordObject(obj.transform, "Inverter X e Z com Rotação");
+            obj.transform.Rotate(0f, 90f, 0f, Space.Self);
+            EditorUtility.SetDirty(obj.transform);
+            return true;
+        }
 
         SerializedObject serializedShape = new SerializedObject(shapeComponent);
         SerializedProperty sizeProperty = serializedShape.FindProperty("m_Size");

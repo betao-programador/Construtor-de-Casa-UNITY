@@ -22,21 +22,28 @@ public static class AutoCSG
         if (selecionados.Count < 2) return;
 
         GameObject maior = selecionados.OrderByDescending(Volume).First();
+        string nomeOriginal = maior.name;
 
         List<GameObject> resultados = new();
-        List<GameObject> menores = selecionados.Where(objeto => objeto != maior).OrderByDescending(objeto => objeto.name.Contains("Porta", StringComparison.OrdinalIgnoreCase)).ToList();
+        List<GameObject> menores = selecionados
+    .Where(objeto => objeto != maior)
+    .OrderByDescending(objeto => objeto.name.Contains("Porta", StringComparison.OrdinalIgnoreCase))
+    .ThenBy(objeto => objeto.transform.position.x)
+    .ToList();
         int undoGroup = Undo.GetCurrentGroup();
         Undo.SetCurrentGroupName("Auto CSG");
         GameObject resultado = maior;
 
         for (int i = 0; i < menores.Count; i++)
         {
+            Debug.Log($"CSG {i + 1}/{menores.Count}: {resultado.name} - {menores[i].name}");
             resultado = Subtrair(resultado, menores[i]);
-            resultado.name = maior.name;
             Undo.RegisterCreatedObjectUndo(resultado, "Auto CSG");
             resultados.Add(resultado);
             maior = resultado;
         }
+
+        resultado.name = nomeOriginal;
 
         for (int i = 0; i < selecionados.Count; i++) Undo.DestroyObjectImmediate(selecionados[i]);
         for (int i = 0; i < resultados.Count - 1; i++) Undo.DestroyObjectImmediate(resultados[i]);
@@ -55,9 +62,29 @@ public static class AutoCSG
     }
 
     static GameObject Subtrair(GameObject maior, GameObject menor)
-    {
-        ActionResult resultado = (ActionResult)booleanEditor.GetMethod("MenuSubtract", BindingFlags.Public | BindingFlags.Static).Invoke(null, new object[] { maior.GetComponent<ProBuilderMesh>(), menor.GetComponent<ProBuilderMesh>() });
-        if (resultado.status != ActionResult.Status.Success) return null;
-        return Selection.activeGameObject;
-    }
+{
+    Material materialParede = maior.GetComponent<MeshRenderer>().sharedMaterial;
+
+    ActionResult resultado = (ActionResult)booleanEditor
+        .GetMethod("MenuSubtract", BindingFlags.Public | BindingFlags.Static)
+        .Invoke(null, new object[] {
+            maior.GetComponent<ProBuilderMesh>(),
+            menor.GetComponent<ProBuilderMesh>()
+        });
+
+    if (resultado.status != ActionResult.Status.Success) return null;
+
+    GameObject objeto = Selection.activeGameObject;
+    ProBuilderMesh mesh = objeto.GetComponent<ProBuilderMesh>();
+
+    mesh.GetComponent<MeshRenderer>().sharedMaterials = new[] { materialParede };
+
+    foreach (Face face in mesh.faces)
+        face.submeshIndex = 0;
+
+    mesh.ToMesh();
+    mesh.Refresh();
+
+    return objeto;
+}
 }

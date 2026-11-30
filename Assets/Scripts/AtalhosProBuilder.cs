@@ -1,10 +1,13 @@
 using UnityEngine;
 using UnityEditor;
-public class AtalhosProBuilder : Editor
+using System.Linq;
+[InitializeOnLoad]
+public static class AtalhosProBuilder
 {
-    private void OnEnable() { SceneView.duringSceneGui += DuranteSceneGUI; }
+    private static int cantoAtual;
+    private static GameObject ultimoMovel;
 
-    private void OnDisable() { SceneView.duringSceneGui -= DuranteSceneGUI; }
+    static AtalhosProBuilder() { SceneView.duringSceneGui += DuranteSceneGUI; }
     
     [MenuItem("ProBuilder/Inverter Dimensões X e Z %g")] // CTRL + G Gira o objeto em 90°
     private static void InverterXZProBuilder()
@@ -15,10 +18,30 @@ public class AtalhosProBuilder : Editor
     [MenuItem("ProBuilder/Abrir Boolean (CSG) Tool %&e")] // CTRL + ALT + E Abre a janela de CSG
     private static void AbrirJanelaCSGProBuilder() { EditorApplication.ExecuteMenuItem("Tools/ProBuilder/Experimental/Boolean (CSG) Tool"); }
 
-    private void DuranteSceneGUI(SceneView sceneView) // Chama JanelaSnap do objeto ativo, se houver
+    private static void DuranteSceneGUI(SceneView sceneView) // Chama JanelaSnap do objeto ativo, se houver
     {
         Event e = Event.current;
-        if (e.type != EventType.KeyDown || e.keyCode != KeyCode.M || !e.control) return; // CTRL + M Centraliza o bloco no meio da parede
+        if (e.type != EventType.KeyDown) return;
+
+        if (!e.control) return;
+
+        if (e.keyCode == KeyCode.G)
+        {
+            InverterXZProBuilder();
+            e.Use();
+            sceneView.Repaint();
+            return;
+        }
+
+        if (e.keyCode == KeyCode.L)
+        {
+            ColarParedeNoCanto();
+            e.Use();
+            sceneView.Repaint();
+            return;
+        }
+
+        if (e.keyCode != KeyCode.M) return; // CTRL + M Centraliza o bloco no meio da parede
         GameObject selecionado = Selection.activeGameObject;
         if (selecionado == null) return;
         if (!selecionado.TryGetComponent<JanelaSnap>(out var janela)) return;
@@ -28,4 +51,121 @@ public class AtalhosProBuilder : Editor
         e.Use();
         sceneView.Repaint();
     }
+
+[MenuItem("Ferramentas/Colar Parede", false, 0)]
+private static void ColarParede()
+{
+    ColarParedeNoCanto();
+}
+
+private static void ColarParedeNoCanto()
+{
+    GameObject movel = Selection.activeGameObject;
+
+    if (movel == null) return;
+
+    if (movel != ultimoMovel)
+    {
+        ultimoMovel = movel;
+        cantoAtual = 0;
+    }
+
+    GameObject referencia = EncontrarParedeMaisProxima(movel);
+
+    if (referencia == null) return;
+
+    if (EixoXParalelo(movel, referencia))
+        ProBuilderShapeUtility.InverterDimensõesXZ(movel);
+
+    Vector3 direçãoParaFora = (movel.transform.position - referencia.transform.position).normalized;
+    Vector3 pontoMovel = EncontrarCantoExterior(movel, direçãoParaFora);
+    Debug.Log(cantoAtual);
+    Vector3 pontoReferencia = GetCantoSuperior(referencia, cantoAtual);
+
+    Undo.RecordObject(movel.transform, "Colar Parede");
+
+    movel.transform.position += pontoReferencia - pontoMovel;
+
+    cantoAtual = (cantoAtual + 1) % 4;
+    
+}
+
+static bool EixoXParalelo(GameObject primeiro, GameObject segundo)
+{
+    Vector3 eixoXPrimeiro = primeiro.transform.right;
+    Vector3 eixoXSegundo = segundo.transform.right;
+
+    return Mathf.Abs(Vector3.Dot(eixoXPrimeiro.normalized, eixoXSegundo.normalized)) >= 0.999f;
+}
+
+static Bounds GetBounds(GameObject objeto)
+{
+    MeshFilter meshFilter = objeto.GetComponent<MeshFilter>();
+
+    if (meshFilter == null || meshFilter.sharedMesh == null)
+        return new Bounds(objeto.transform.position, Vector3.zero);
+
+    return meshFilter.sharedMesh.bounds;
+}
+
+static Vector3 GetCantoSuperior(GameObject objeto, int canto)
+{
+    Bounds bounds = GetBounds(objeto);
+
+    Vector3 pontoLocal = canto switch
+    {
+        0 => new Vector3(bounds.max.x, bounds.max.y, bounds.min.z),
+        1 => new Vector3(bounds.max.x, bounds.max.y, bounds.min.z),
+        2 => new Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+        3 => new Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+        _ => bounds.min
+    };
+
+    return objeto.transform.TransformPoint(pontoLocal);
+}
+
+static Vector3 EncontrarCantoExterior(GameObject objeto, Vector3 direção)
+{
+    Vector3 centro = objeto.transform.TransformPoint(GetBounds(objeto).center);
+    Vector3 maisExterior = GetCantoSuperior(objeto, 0);
+    float maiorProjeção = Vector3.Dot(maisExterior - centro, direção);
+
+    for (int i = 1; i < 4; i++)
+    {
+        Vector3 candidato = GetCantoSuperior(objeto, i);
+        float projeção = Vector3.Dot(candidato - centro, direção);
+
+        if (projeção <= maiorProjeção) continue;
+
+        maiorProjeção = projeção;
+        maisExterior = candidato;
+    }
+
+    return maisExterior;
+}
+
+static GameObject EncontrarParedeMaisProxima(GameObject origem)
+{
+    GameObject[] objetos = Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
+
+    GameObject maisProxima = null;
+    float menorDistancia = float.MaxValue;
+
+    for (int i = 0; i < objetos.Length; i++)
+    {
+        GameObject objeto = objetos[i];
+
+        if (objeto == origem) continue;
+        if (objeto.GetComponent<MeshFilter>() == null) continue;
+
+        float distancia = Vector3.Distance(origem.transform.position, objeto.transform.position);
+
+        if (distancia >= menorDistancia) continue;
+
+        menorDistancia = distancia;
+        maisProxima = objeto;
+    }
+
+    return maisProxima;
+}
 }
