@@ -1,6 +1,19 @@
 # Construtor-de-Casa-UNITY
 Essa ferramenta serve para facilitar a criação de casas, apartamentos, etc para unity, com atalhos que facilitam para fazer buracos de portas, encaixar paredes, etc. Requer o ProBuilder e seus recursos experimentais ativados.
 
+## Atalhos do projeto
+
+| Atalho | O que faz |
+|---|---|
+| `Ctrl + G` | Inverte as dimensões X e Z dos objetos selecionados, com rotação de 90° no eixo Y. |
+| `Ctrl + Alt + E` | Abre a ferramenta experimental Boolean (CSG) do ProBuilder. |
+| `Ctrl + Shift + X` | Faz buracos: subtrai os objetos menores selecionados do objeto de maior volume. Requer pelo menos dois objetos selecionados e os recursos experimentais do ProBuilder ativados. |
+| `Ctrl + L` | Encosta a parede selecionada no canto da parede com malha mais próxima. Repetir o atalho percorre as posições de encaixe. |
+| `Ctrl + Shift + L` | Encosta a base do objeto selecionado no chão (`Y = 0`) ou no topo do apoio renderizado mais alto logo abaixo dele. |
+| `Ctrl + M` | Centraliza o objeto selecionado no meio da parede. Requer o componente `JanelaSnap`. |
+
+`Ctrl + L`, `Ctrl + Shift + L` e `Ctrl + M` são processados na Scene View. Os comandos de encaixe também estão disponíveis em `Ferramentas > Colar Parede` e `Ferramentas > Encostar no chão ou apoio`.
+
 ### Observação — CSG Booleano Experimental
 
 O CSG Booleano utilizado pelo construtor de paredes é considerado **experimental** porque a operação de subtração trabalha apenas com a geometria dos objetos. Ela não possui informações sobre a intenção da construção, como saber que determinado objeto representa uma porta ou uma janela, nem qual resultado geométrico é esperado para cada tipo de abertura.

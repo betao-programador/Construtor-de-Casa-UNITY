@@ -35,7 +35,11 @@ public static class AtalhosProBuilder
 
         if (e.keyCode == KeyCode.L)
         {
-            ColarParedeNoCanto();
+            if (e.shift)
+                EncostarObjetoNoApoio(); // CTRL + SHIFT + L Encosta no chão ou no apoio abaixo
+            else
+                ColarParedeNoCanto(); // CTRL + L Ajusta a parede ao canto da parede mais próxima
+
             e.Use();
             sceneView.Repaint();
             return;
@@ -58,6 +62,77 @@ private static void ColarParede()
     ColarParedeNoCanto();
 }
 
+[MenuItem("Ferramentas/Encostar no chão ou apoio", false, 1)]
+private static void EncostarObjetoNoApoioMenu()
+{
+    EncostarObjetoNoApoio();
+}
+
+private static void EncostarObjetoNoApoio()
+{
+    GameObject selecionado = Selection.activeGameObject;
+
+    if (selecionado == null) return;
+
+    if (!TentarObterLimitesRenderizados(selecionado, out Bounds limitesSelecionado))
+    {
+        Debug.LogWarning("O objeto selecionado não possui um Renderer para calcular sua base.", selecionado);
+        return;
+    }
+
+    float alturaApoio = 0f;
+    Renderer[] renderers = Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+
+    for (int i = 0; i < renderers.Length; i++)
+    {
+        Renderer renderer = renderers[i];
+        Transform transformRenderer = renderer.transform;
+
+        if (transformRenderer == selecionado.transform
+            || transformRenderer.IsChildOf(selecionado.transform)
+            || selecionado.transform.IsChildOf(transformRenderer))
+            continue;
+
+        Bounds limitesApoio = renderer.bounds;
+
+        if (limitesApoio.max.x < limitesSelecionado.min.x
+            || limitesApoio.min.x > limitesSelecionado.max.x
+            || limitesApoio.max.z < limitesSelecionado.min.z
+            || limitesApoio.min.z > limitesSelecionado.max.z
+            || limitesApoio.max.y > limitesSelecionado.max.y)
+            continue;
+
+        if (limitesApoio.max.y <= alturaApoio) continue;
+
+        alturaApoio = limitesApoio.max.y;
+    }
+
+    float deslocamentoY = alturaApoio - limitesSelecionado.min.y;
+
+    Undo.RecordObject(selecionado.transform, "Encostar no chão ou apoio");
+    selecionado.transform.position += Vector3.up * deslocamentoY;
+    EditorUtility.SetDirty(selecionado.transform);
+    SceneView.RepaintAll();
+}
+
+private static bool TentarObterLimitesRenderizados(GameObject objeto, out Bounds limites)
+{
+    Renderer[] renderers = objeto.GetComponentsInChildren<Renderer>(true);
+
+    if (renderers.Length == 0)
+    {
+        limites = new Bounds();
+        return false;
+    }
+
+    limites = renderers[0].bounds;
+
+    for (int i = 1; i < renderers.Length; i++)
+        limites.Encapsulate(renderers[i].bounds);
+
+    return true;
+}
+
 private static void ColarParedeNoCanto()
 {
     GameObject movel = Selection.activeGameObject;
@@ -74,19 +149,14 @@ private static void ColarParedeNoCanto()
 
     if (referencia == null) return;
 
-    if (EixoXParalelo(movel, referencia))
-        ProBuilderShapeUtility.InverterDimensõesXZ(movel);
-
+    if (EixoXParalelo(movel, referencia)) ProBuilderShapeUtility.InverterDimensõesXZ(movel);
     Vector3 direçãoParaFora = (movel.transform.position - referencia.transform.position).normalized;
     Vector3 pontoMovel = EncontrarCantoExterior(movel, direçãoParaFora);
-    Debug.Log(cantoAtual);
     Vector3 pontoReferencia = GetCantoSuperior(referencia, cantoAtual);
-
     Undo.RecordObject(movel.transform, "Colar Parede");
-
     movel.transform.position += pontoReferencia - pontoMovel;
-
-    cantoAtual = (cantoAtual + 1) % 4;
+    cantoAtual = (cantoAtual + 1) % 8;
+    Debug.Log(cantoAtual);
     
 }
 
@@ -114,10 +184,14 @@ static Vector3 GetCantoSuperior(GameObject objeto, int canto)
 
     Vector3 pontoLocal = canto switch
     {
-        0 => new Vector3(bounds.max.x, bounds.max.y, bounds.min.z),
+        0 => new Vector3(bounds.min.x, bounds.max.y, bounds.min.z),
         1 => new Vector3(bounds.max.x, bounds.max.y, bounds.min.z),
-        2 => new Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+        2 => new Vector3(bounds.max.x, bounds.max.y, bounds.min.z),
         3 => new Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+        4 => new Vector3(bounds.min.x, bounds.max.y, bounds.max.z),
+        5 => new Vector3(bounds.max.x, bounds.max.y, bounds.max.z),
+        6 => new Vector3(bounds.max.x, bounds.max.y, bounds.max.z),
+        7 => new Vector3(bounds.min.x, bounds.max.y, bounds.min.z),
         _ => bounds.min
     };
 
@@ -130,7 +204,7 @@ static Vector3 EncontrarCantoExterior(GameObject objeto, Vector3 direção)
     Vector3 maisExterior = GetCantoSuperior(objeto, 0);
     float maiorProjeção = Vector3.Dot(maisExterior - centro, direção);
 
-    for (int i = 1; i < 4; i++)
+    for (int i = 1; i < 8; i++)
     {
         Vector3 candidato = GetCantoSuperior(objeto, i);
         float projeção = Vector3.Dot(candidato - centro, direção);
